@@ -2,33 +2,49 @@
 import React, { useEffect, useRef, useState } from "react";
 import { fetchVouchers } from "../api";
 import { useReactToPrint } from "react-to-print";
-import PrintableVoucher from "../components/VoucherPrint";
+import VoucherPrint from "../components/VoucherPrint";
 
 export default function VoucherList() {
   const [vouchers, setVouchers] = useState([]);
   const [selected, setSelected] = useState(null);
   const contentRef = useRef(null);
-  const selectedVoucherRef = useRef(null);
 
+  // State and refs to handle the promise from onBeforePrint
+  const [isPrinting, setIsPrinting] = useState(false);
+  const promiseResolveRef = useRef(null);
+
+  // When isPrinting gets set to true, resolve the promise to let printing proceed
+  useEffect(() => {
+    if (isPrinting && promiseResolveRef.current) {
+      promiseResolveRef.current();
+    }
+  }, [isPrinting]);
+
+  // Fetch vouchers on mount
   useEffect(() => {
     fetchVouchers().then(setVouchers);
   }, []);
 
+  // Configure react-to-print using the official structure
   const handlePrint = useReactToPrint({
-    content: () => contentRef.current,
-    onBeforeGetContent: () =>
+    contentRef, // pass the ref directly (it must be a ref object)
+    onBeforePrint: () =>
       new Promise((resolve) => {
-        setSelected(selectedVoucherRef.current);
-        setTimeout(resolve, 100);
+        promiseResolveRef.current = resolve;
+        setIsPrinting(true);
       }),
-    onAfterPrint: () => setSelected(null),
-    documentTitle: selected
-      ? `Voucher-${selected.id}`
-      : "Voucher",
+    onAfterPrint: () => {
+      promiseResolveRef.current = null;
+      setIsPrinting(false);
+      // Optionally reset selected voucher after printing
+      setSelected(null);
+    },
+    documentTitle: selected ? `Voucher-${selected.id}` : "Voucher",
   });
 
+  // Print button handler: set the voucher and trigger printing.
   const onPrintClick = (voucher) => {
-    selectedVoucherRef.current = voucher;
+    setSelected(voucher);
     handlePrint();
   };
 
@@ -82,8 +98,8 @@ export default function VoucherList() {
       </div>
 
       {/* Hidden printable area */}
-      <div style={{ display: "none" }}>
-        <PrintableVoucher ref={contentRef} voucher={selected} />
+      <div style={{ display: "block" }}>
+        <VoucherPrint ref={contentRef} voucher={selected} />
       </div>
     </div>
   );
