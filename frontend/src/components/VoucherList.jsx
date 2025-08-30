@@ -98,7 +98,7 @@ export default function VoucherList() {
       </div>
 
       {/* Hidden printable area */}
-      <div style={{ display: "block" }}>
+      <div style={{ display: "none" }}>
         <VoucherPrint ref={contentRef} voucher={selected} />
       </div>
     </div>
