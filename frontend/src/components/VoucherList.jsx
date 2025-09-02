@@ -57,11 +57,11 @@ export default function VoucherList() {
             <tr className="bg-gray-100">
               {[
                 "ID",
+                "Date",
                 "Association",
                 "Payee",
                 "Amount",
                 "Purpose",
-                "Date",
                 "Approved By",
                 "Actions",
               ].map((h) => (
@@ -75,13 +75,13 @@ export default function VoucherList() {
             {vouchers.map((v) => (
               <tr key={v.id}>
                 <td className="border px-2 py-1">{v.id}</td>
+                <td className="border px-2 py-1">{v.date}</td>
                 <td className="border px-2 py-1">{v.association}</td>
                 <td className="border px-2 py-1">{v.payee}</td>
                 <td className="border px-2 py-1">
                   ₹{Number(v.amount).toLocaleString("en-IN")}
                 </td>
                 <td className="border px-2 py-1">{v.purpose}</td>
-                <td className="border px-2 py-1">{v.date}</td>
                 <td className="border px-2 py-1">{v.approvedBy}</td>
                 <td className="border px-2 py-1">
                   <button
